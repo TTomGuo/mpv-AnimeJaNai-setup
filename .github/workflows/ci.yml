@@ -1,0 +1,31 @@
+name: Installer
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell 5.1 encoding
+        run: |
+          $bytes = [IO.File]::ReadAllBytes("$pwd/install.ps1")
+          if ([BitConverter]::ToString($bytes, 0, 3) -eq 'EF-BB-BF') { throw 'UTF-8 BOM' }
+          if ($bytes -gt 127) { throw 'Non-ASCII installer' }
+      - name: Syntax and overlay hygiene
+        run: |
+          $errors = $null
+          $null = [Management.Automation.Language.Parser]::ParseFile("$pwd/install.ps1", [ref]$null, [ref]$errors)
+          if ($errors) { throw ($errors -join "`n") }
+          foreach ($file in 'mpv.conf', 'input.conf', 'aji-runtime.conf', 'script-opts/uosc.conf') {
+              $text = [IO.File]::ReadAllText("$pwd/config/$file")
+              if ($text -match '(?m)^#\s*(?:@ANIMEJANAI-MANAGED-|AnimeJaNai managed settings|Your keybindings\. Safe to edit|Replaced on every update|https://github\.com/stax76/mpv\.net/blob/master/docs/Manual\.md|mpv-AnimeJaNai runtime storage)') { throw "Upstream header in $file" }
+          }
+      - name: Offline config and HKCU uninstall round-trip
+        run: .\tests\installer.ps1 -WindowsIntegration

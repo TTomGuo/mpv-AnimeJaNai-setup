@@ -1,0 +1,30 @@
+# Binaries, archives, and model/engine caches
+*.exe
+*.dll
+*.com
+*.pdb
+*.7z
+*.7z.*
+*.zip
+*.onnx
+*.engine
+*.plan
+*.trt
+
+# Runtime state, logs, history, and local caches
+*.log
+watch_later/
+shader-cache/
+screenshots/
+cache/
+portable_config/
+animejanai/
+settings.xml
+saved-props.json
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
